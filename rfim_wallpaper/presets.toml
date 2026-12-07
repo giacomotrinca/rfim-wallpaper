@@ -5,8 +5,11 @@
 #      rfim-wallpaper --preset NAME
 #
 #  Parameters:
+#    model       = rfim (Random Field Ising) | ea (Edwards-Anderson random-bond)
 #    mode        = thermal (finite-T Metropolis) | avalanche (T=0 field ramp)
 #    disorder    = Δ, std of the quenched field h_i ~ N(0,Δ). 0 = clean Ising.
+#    j0          = J0, mean ferromagnetic coupling (ea only; 0 = pure spin glass).
+#    j_std       = σ, bond disorder width J_ij = J0 + N(0,σ) (ea only).
 #    temperature = T in units of J (thermal only). T_c ≈ 2.269.
 #    field       = uniform external field H_ext (thermal only).
 #    sweeps      = Monte Carlo sweeps (thermal only).
@@ -57,3 +60,27 @@ mode = "avalanche"
 disorder = 3.0
 ramp_steps = 256
 target_m = 0.0
+
+# ============================================================
+#  Edwards–Anderson random-bond Ising (model = "ea"): quenched
+#  Gaussian couplings J_ij = J0 + N(0, σ) on nearest-neighbour bonds.
+#  J0 > 0 is the random-bond ferromagnet (domain walls roughened by
+#  bond disorder); J0 = 0 is the pure spin glass (no walls in 2D).
+#  Thermal Metropolis only.
+# ============================================================
+
+# Roughened walls: ferromagnet with weak bond disorder — clean, bold domains.
+[vetro]
+model = "ea"
+j0 = 1.0
+j_std = 0.4
+temperature = 1.5
+sweeps = 2000
+
+# Stronger disorder: walls more pinned and fragmented (still coherent).
+[frammento]
+model = "ea"
+j0 = 1.0
+j_std = 0.6
+temperature = 1.4
+sweeps = 2000

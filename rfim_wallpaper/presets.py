@@ -1,6 +1,6 @@
 """Simulation presets loaded from ``presets.toml``.
 
-Presets bundle a ``mode`` with its parameters, so you can experiment with named
+Presets bundle a ``model`` and ``mode`` with their parameters, so you can experiment with named
 recipes (e.g. ``--preset crackle``) and override any single value on the CLI.
 """
 from __future__ import annotations

@@ -3,7 +3,7 @@
 Hamiltonian
     H = -J Σ_<ij> s_i s_j - Σ_i h_i s_i - H_ext Σ_i s_i,   with h_i ~ N(0, Δ).
 
-Two zero- vs finite-temperature dynamics are provided:
+Three dynamics are provided:
 
 * :func:`avalanche` — T = 0 field ramp. Spins start all-down and the external
   field H_ext is ramped upward; each step is relaxed to the unique ground state
@@ -16,10 +16,16 @@ Two zero- vs finite-temperature dynamics are provided:
   checkerboard sublattice. Δ = 0 and T = T_c ≈ 2.269 reproduces the clean 2D
   Ising critical point; Δ > 0 pins and roughens the domain walls (Imry–Ma
   disorder in d = 2).
+
+* :func:`ea` — Edwards–Anderson random-bond Ising model: quenched Gaussian
+  couplings J_ij = J0 + N(0, σ) instead of a random field. Metropolis Monte
+  Carlo on the checkerboard; J0 > 0 gives domain walls, J0 = 0 the pure spin
+  glass.
 """
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import torch
 
@@ -34,6 +40,60 @@ def _neighbor_sum(s: torch.Tensor) -> torch.Tensor:
         + torch.roll(s, 1, 1)
         + torch.roll(s, -1, 1)
     )
+
+
+def _neighbor_sum_ea(
+    s: torch.Tensor, jr: torch.Tensor, jd: torch.Tensor
+) -> torch.Tensor:
+    """Weighted sum of the 4 nearest neighbours with per-bond couplings.
+
+    ``jr[i, j]`` couples ``(i, j)`` to ``(i, j + 1)`` and ``jd[i, j]`` couples
+    ``(i, j)`` to ``(i + 1, j)``; the periodic left/up bonds are the rolls of
+    ``jr``/``jd`` by one site in the opposite direction.
+    """
+    return (
+        jr * torch.roll(s, -1, 1)
+        + torch.roll(jr, 1, 1) * torch.roll(s, 1, 1)
+        + jd * torch.roll(s, -1, 0)
+        + torch.roll(jd, 1, 0) * torch.roll(s, 1, 0)
+    )
+
+
+def _parity_masks(
+    shape: tuple[int, int], device: torch.device
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Checkerboard parity masks for synchronous sublattice updates."""
+    H, W = shape
+    grid = (
+        torch.arange(H, device=device)[:, None]
+        + torch.arange(W, device=device)[None, :]
+    )
+    even = grid % 2 == 0
+    return even, ~even
+
+
+def _metropolis(
+    s: torch.Tensor,
+    local_field: Callable[[torch.Tensor], torch.Tensor],
+    beta: float,
+    even: torch.Tensor,
+    odd: torch.Tensor,
+    gen: torch.Generator,
+    sweeps: int,
+) -> None:
+    """Checkerboard Metropolis sweeps; mutates ``s`` in place.
+
+    ``local_field`` maps the current spins to the per-site field
+    ``Σ_j J_ij s_j + h_i + H_ext`` (i.e. excluding the ``s_i`` prefactor of dE).
+    """
+    shape = s.shape
+    for _ in range(sweeps):
+        for parity in (even, odd):
+            dE = 2.0 * s * local_field(s)
+            r = torch.rand(shape, generator=gen, device=s.device)
+            accept = (dE <= 0) | (r < torch.exp(-torch.clamp(dE, 0, None) * beta))
+            flip = accept & parity
+            s[flip] *= -1
 
 
 def _relax(
@@ -140,19 +200,53 @@ def thermal(
 
     s = (torch.rand((H, W), generator=gen, device=device) < 0.5).float() * 2 - 1
 
-    grid = (
-        torch.arange(H, device=device)[:, None]
-        + torch.arange(W, device=device)[None, :]
-    )
-    even = (grid % 2 == 0)
-    odd = ~even
-
+    even, odd = _parity_masks((H, W), device)
     beta = 1.0 / temperature
-    for _ in range(sweeps):
-        for parity in (even, odd):
-            dE = 2.0 * s * (j * _neighbor_sum(s) + h + field)
-            r = torch.rand((H, W), generator=gen, device=device)
-            accept = (dE <= 0) | (r < torch.exp(-torch.clamp(dE, 0, None) * beta))
-            flip = accept & parity
-            s[flip] *= -1
+    _metropolis(s, lambda s: j * _neighbor_sum(s) + h + field, beta, even, odd, gen, sweeps)
+    return s
+
+
+def ea(
+    shape: tuple[int, int],
+    temperature: float,
+    j0: float,
+    j_sigma: float,
+    field: float,
+    sweeps: int,
+    seed: int,
+    device: torch.device,
+) -> torch.Tensor:
+    """Edwards–Anderson random-bond Ising model (finite-T Metropolis, checkerboard).
+
+    Quenched Gaussian couplings ``J_ij = J0 + N(0, σ)`` on every
+    nearest-neighbour bond. ``J0 > 0`` is the random-bond ferromagnet — clean
+    Ising at ``σ = 0``, domain walls roughened by bond disorder for ``σ > 0`` —
+    while ``J0 = 0`` recovers the pure Edwards–Anderson spin glass (the
+    finite-dimensional cousin of Sherrington–Kirkpatrick), which has no
+    finite-temperature transition in 2D and therefore no ordered domains.
+
+    Frustration (not a random field) is the source of disorder, so there is no
+    no-passing theorem and only thermal dynamics apply.
+
+    Returns:
+        s: final spin configuration (float32, {-1, +1}).
+    """
+    if temperature <= 0:
+        raise ValueError("temperature must be > 0")
+
+    H, W = shape
+    gen = torch.Generator(device=device).manual_seed(seed)
+
+    # Quenched couplings (deterministic CPU generator), then moved to the device.
+    cpu_gen = torch.Generator().manual_seed(seed)
+    jr = j0 + torch.randn((H, W), generator=cpu_gen, dtype=torch.float32) * j_sigma
+    jd = j0 + torch.randn((H, W), generator=cpu_gen, dtype=torch.float32) * j_sigma
+    jr = jr.to(device)
+    jd = jd.to(device)
+
+    s = (torch.rand((H, W), generator=gen, device=device) < 0.5).float() * 2 - 1
+
+    even, odd = _parity_masks((H, W), device)
+    beta = 1.0 / temperature
+    _metropolis(s, lambda s: _neighbor_sum_ea(s, jr, jd) + field, beta, even, odd, gen, sweeps)
     return s

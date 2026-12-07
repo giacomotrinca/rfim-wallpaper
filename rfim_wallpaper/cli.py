@@ -22,6 +22,7 @@ RESOLUTIONS = {
 MIN_HD = (1280, 720)
 
 MODES = ("thermal", "avalanche")
+MODELS = ("rfim", "ea")
 
 
 def detect_native() -> tuple[int, int]:
@@ -88,8 +89,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--width", type=int, default=None)
     ap.add_argument("--height", type=int, default=None)
     ap.add_argument("--style", choices=["texture", "material"], default="texture")
+    ap.add_argument("--model", choices=MODELS, default=None, help="lattice model: rfim | ea (Edwards-Anderson random-bond Ising)")
     ap.add_argument("--mode", choices=MODES, default=None, help="thermal | avalanche")
     ap.add_argument("--disorder", type=float, default=None, help="Δ of the quenched field (0 = clean Ising)")
+    ap.add_argument("--j0", type=float, default=None, help="mean ferromagnetic coupling J0 (ea only; 0 = pure spin glass)")
+    ap.add_argument("--j-std", type=float, default=None, help="σ of the bond disorder J_ij = J0 + N(0, σ) (ea only)")
     ap.add_argument("--temperature", type=float, default=None, help="T in units of J (thermal only)")
     ap.add_argument("--field", type=float, default=None, help="uniform external field (thermal only)")
     ap.add_argument("--sweeps", type=int, default=None, help="Monte Carlo sweeps (thermal only)")
@@ -114,13 +118,22 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         ap.error(str(exc))
 
+    model_name = args.model or p.get("model", "rfim")
+    if model_name not in MODELS:
+        ap.error(f"unknown model: {model_name}")
+
     mode = args.mode or p.get("mode", "thermal")
     if mode not in MODES:
         ap.error(f"unknown mode: {mode}")
 
+    if model_name == "ea" and mode == "avalanche":
+        ap.error("--mode avalanche is only valid for --model rfim (no no-passing in a spin glass)")
+
     disorder = args.disorder if args.disorder is not None else float(p.get("disorder", 0.0))
     temperature = args.temperature if args.temperature is not None else float(p.get("temperature", 2.0))
     field = args.field if args.field is not None else float(p.get("field", 0.0))
+    j0 = args.j0 if args.j0 is not None else float(p.get("j0", 1.0))
+    j_sigma = args.j_std if args.j_std is not None else float(p.get("j_std", 1.0))
     sweeps = args.sweeps if args.sweeps is not None else int(p.get("sweeps", 2000))
     ramp_steps = args.ramp_steps if args.ramp_steps is not None else int(p.get("ramp_steps", 256))
     target_m = args.target_m if args.target_m is not None else float(p.get("target_m", 0.0))
@@ -141,10 +154,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     device = torch.device("cuda" if (torch.cuda.is_available() and not args.cpu) else "cpu")
-    print(f"Device: {device} · resolution {W}x{H} ({W * H / 1e6:.1f} M spins) · preset '{pname}' · {mode}")
+    print(f"Device: {device} · resolution {W}x{H} ({W * H / 1e6:.1f} M spins) · preset '{pname}' · {model_name}/{mode}")
 
     t0 = time.time()
-    if mode == "thermal":
+    if model_name == "ea":
+        s = model.ea((H, W), temperature, j0, j_sigma, field, sweeps, args.seed, device)
+        activity = torch.zeros((H, W), dtype=torch.float32, device=device)
+        label = f"ea T={temperature} J0={j0} σ={j_sigma}"
+        print(f"Simulation: {time.time() - t0:.2f}s · T = {temperature} · J0 = {j0} · σ = {j_sigma} · {sweeps} sweeps")
+    elif mode == "thermal":
         s = model.thermal((H, W), temperature, disorder, field, sweeps, args.seed, device)
         activity = torch.zeros((H, W), dtype=torch.float32, device=device)
         label = f"thermal T={temperature} Δ={disorder}"
