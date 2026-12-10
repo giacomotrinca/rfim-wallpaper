@@ -33,15 +33,13 @@ Real output at 1280×720. Each preview links to the full PNG.
 | [![Violet scale-invariant walls at the critical temperature](examples/critico.webp)](examples/critico.png) | [![Soft green aurora backdrop](examples/material.webp)](examples/material.png) |
 | `--preset critico` | `--style material --colors aurora` |
 
-## What Isinglass is
+## About
 
-Isinglass runs a Random Field Ising Model at your screen resolution and turns the spin configuration into a wallpaper. The lattice is the image: domain walls, junctions and avalanche scars are simulated, not drawn.
+Isinglass is a GPU Random Field Ising Model that writes wallpapers. It simulates a spin lattice with one spin per simulated pixel, then renders the domain walls as lit seams of molten glass. The walls, junctions and avalanche scars come from the Monte Carlo state, not from a tiled texture.
 
-Three things make it useful beyond a demo:
+Each run writes one folder with the PNG, a WebP preview, the full parameter set and the cached spin state. The state makes the look cheap to iterate: `--from-state` re-renders a frame without running the model again.
 
-- One spin per simulated pixel. Output resolutions go up to 4K, and the Monte Carlo stays on the GPU.
-- Each run is a folder. The PNG, a WebP preview, the parameters, and the cached spin state stay together.
-- The renderer works in linear light. Domain walls are anti-aliased from a signed distance field, then lit, bloomed and tone-mapped as a surface.
+Three regimes share the same pipeline. Finite-temperature Metropolis gives critical Ising and pinned domain walls. A T=0 field ramp gives Barkhausen avalanches and faceted islands. Edwards–Anderson bonds give a random-bond ferromagnet or a spin glass. `--correlation`, `--focus` and `--temp-gradient` change the composition without changing the Hamiltonian.
 
 ## Quickstart
 
