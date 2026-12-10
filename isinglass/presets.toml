@@ -1,0 +1,154 @@
+# ============================================================
+#  Isinglass — simulation presets.
+#  Edit this file to add/change presets, then:
+#      isinglass --list-presets
+#      isinglass --preset NAME
+#
+#  Physics:
+#    model         = rfim (Random Field Ising) | ea (Edwards-Anderson random-bond)
+#    mode          = thermal (finite-T Metropolis) | avalanche (T=0 field ramp)
+#    disorder      = Δ, std of the quenched field h_i ~ N(0,Δ). 0 = clean Ising.
+#    correlation   = correlation length ξ of the quenched field, in cells.
+#                    0 = white noise (speckle); 2-4 = organic domains.
+#    j0            = J0, mean ferromagnetic coupling (ea only; 0 = pure spin glass).
+#    j_std         = σ, bond disorder width J_ij = J0 + N(0,σ) (ea only).
+#    temperature   = T in units of J (thermal only). T_c ≈ 2.269.
+#    temp_gradient = relative T variation across the frame (thermal only).
+#    field         = uniform external field H_ext (thermal only).
+#    sweeps        = Monte Carlo sweeps (thermal only).
+#    ramp_steps    = field-ramp steps (avalanche only).
+#    target_m      = target magnetization (avalanche only, 0 = coercive).
+#    nucleate      = start from a single up-spin (avalanche only).
+#
+#  Look:
+#    colors, mix, sim_scale, exposure, bloom, wall_width, grain, vignette
+#    Any value can still be overridden on the command line.
+# ============================================================
+
+# Default: obsidian field, molten glass domain walls, one warm focal region.
+[ossidiana]
+mode = "thermal"
+temperature = 1.15
+disorder = 0.22
+correlation = 6.0
+temp_gradient = 0.45
+focus = 0.35
+focus_radius = 0.16
+focus_x = 0.37
+focus_y = 0.43
+sweeps = 1200
+colors = "ossidiana"
+mix = "clouds"
+sim_scale = 0.6
+exposure = 0.95
+bloom = 0.38
+wall_width = 1.2
+grain = 0.006
+vignette = 0.34
+
+# A single seeded avalanche: a radial flower of flipped spins in a cold sea.
+[fiamma]
+mode = "avalanche"
+disorder = 1.20
+correlation = 8.0
+ramp_steps = 256
+target_m = -0.25
+nucleate = true
+colors = "ossidiana"
+mix = "radial"
+sim_scale = 0.6
+exposure = 0.62
+bloom = 0.45
+wall_width = 0.85
+grain = 0.006
+vignette = 0.36
+
+# Above T_c: fine, ash-like grain, kept coherent by correlated disorder.
+[cenere]
+mode = "thermal"
+temperature = 2.05
+disorder = 0.55
+correlation = 2.0
+temp_gradient = 0.35
+focus = 0.55
+focus_radius = 0.24
+focus_x = 0.58
+focus_y = 0.42
+sweeps = 1200
+colors = "graphite"
+mix = "clouds"
+sim_scale = 0.50
+exposure = 0.42
+bloom = 0.28
+wall_width = 0.75
+grain = 0.008
+vignette = 0.30
+
+# Random-bond ferromagnet: bold domains, walls roughened by bond disorder.
+[vetro]
+model = "ea"
+j0 = 1.0
+j_std = 0.45
+temperature = 1.5
+correlation = 1.5
+focus = 0.0
+focus_radius = 0.22
+focus_x = 0.55
+focus_y = 0.48
+sweeps = 1400
+colors = "abyss"
+mix = "gradient"
+sim_scale = 1.0
+exposure = 0.82
+bloom = 0.4
+wall_width = 0.9
+grain = 0.006
+vignette = 0.32
+
+# Asymmetric stop: minority islands in a majority sea.
+[isole]
+mode = "avalanche"
+disorder = 1.10
+correlation = 6.0
+ramp_steps = 256
+target_m = -0.4
+colors = "cobalt"
+mix = "radial"
+sim_scale = 0.6
+exposure = 0.68
+bloom = 0.35
+wall_width = 0.9
+grain = 0.006
+vignette = 0.34
+
+# Strong disorder: fragmented, stained-glass chaos.
+[caos]
+mode = "avalanche"
+disorder = 2.6
+correlation = 1.5
+ramp_steps = 256
+target_m = 0.0
+colors = "plasma"
+mix = "angular"
+sim_scale = 1.0
+exposure = 0.55
+bloom = 0.3
+wall_width = 0.8
+grain = 0.007
+vignette = 0.30
+
+# Critical Ising: scale-invariant walls at T_c, barely disordered.
+[critico]
+mode = "thermal"
+temperature = 2.269
+disorder = 0.08
+correlation = 1.0
+sweeps = 1400
+colors = "synthwave"
+mix = "clouds"
+sim_scale = 0.50
+exposure = 0.55
+bloom = 0.3
+wall_width = 0.8
+grain = 0.006
+vignette = 0.32

@@ -19,13 +19,16 @@ jobs:
         run: pip install --index-url "https://download.pytorch.org/whl/cpu" torch
 
       - name: Install build dependencies
-        run: pip install "numpy>=1.24" "pillow>=9.0" "pyinstaller>=6.10"
+        run: pip install "numpy>=1.24" "pillow>=9.0" "pyinstaller>=6.10" pytest
+
+      - name: Run tests
+        run: pytest -q
 
       - name: Build standalone binary
-        run: pyinstaller rfim-wallpaper.spec
+        run: pyinstaller isinglass.spec
 
       - name: Smoke test
         run: |
-          dist/rfim-wallpaper --version
-          dist/rfim-wallpaper --cpu --resolution hd --sweeps 10 --seed 1 --out /tmp/rfim-test.png
-          test -s /tmp/rfim-test.png
+          dist/isinglass --version
+          dist/isinglass --cpu --resolution hd --sweeps 10 --seed 1 --no-state --no-preview --out /tmp/isinglass-test.png
+          test -s /tmp/isinglass-test.png

@@ -39,37 +39,37 @@ jobs:
         run: pip install "numpy>=1.24" "pillow>=9.0" "pyinstaller>=6.10"
 
       - name: Build standalone binary
-        run: pyinstaller rfim-wallpaper.spec
+        run: pyinstaller isinglass.spec
 
       - name: Compute version
         run: echo "VER=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
       - name: Rename binary
-        run: mv dist/rfim-wallpaper "dist/rfim-wallpaper-${VER}-${{ matrix.suffix }}"
+        run: mv dist/isinglass "dist/isinglass-${VER}-${{ matrix.suffix }}"
 
       - name: Smoke test
         run: |
-          BIN="dist/rfim-wallpaper-${VER}-${{ matrix.suffix }}"
+          BIN="dist/isinglass-${VER}-${{ matrix.suffix }}"
           "$BIN" --version
           "$BIN" --list-colors
           "$BIN" --list-presets
-          "$BIN" --cpu --resolution hd --sweeps 10 --seed 1 --out /tmp/rfim-test.png
-          test -s /tmp/rfim-test.png
+          "$BIN" --cpu --resolution hd --sweeps 10 --seed 1 --no-state --no-preview --out /tmp/isinglass-test.png
+          test -s /tmp/isinglass-test.png
 
       # GitHub caps release assets at 2 GiB; the CUDA binary (~3.5 GB) is split
       # into <2 GB parts and reassembled with `cat` (see README).
       - name: Split oversized binary (CUDA)
         if: matrix.suffix == 'x86_64-cuda12'
         run: |
-          BIN="dist/rfim-wallpaper-${VER}-${{ matrix.suffix }}"
+          BIN="dist/isinglass-${VER}-${{ matrix.suffix }}"
           split -b 1900M -d "$BIN" "$BIN.part"
           rm "$BIN"
           ls -la dist/
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rfim-wallpaper-${{ matrix.suffix }}
-          path: dist/rfim-wallpaper-*
+          name: isinglass-${{ matrix.suffix }}
+          path: dist/isinglass-*
 
   release:
     name: create release

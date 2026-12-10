@@ -1,0 +1,161 @@
+# ============================================================
+#  Isinglass — colour themes.
+#  Edit this file to add/change themes, then:
+#      isinglass --list-colors
+#      isinglass --colors NAME[,NAME...]
+#
+#  Roles:
+#    background   = dark base
+#    surface_dim  = recessed surfaces (material style)
+#    accent       = primary voice (domain walls / main texture)
+#    accent_dim   = dimmed accent (material style)
+#    accent_hi    = hot-spot highlight (junctions / peaks)
+#
+#  ramp = ordered sRGB stops mapped from darkness to incandescent core.
+#  Ramps are interpolated in OKLab; 6-8 stops give the best mid-tones.
+#  If ramp is omitted, one is synthesised from background/accent/accent_hi.
+# ============================================================
+
+[ossidiana]
+background  = "#05070A"
+surface_dim = "#0B1118"
+accent      = "#D93A0B"
+accent_dim  = "#7A1406"
+accent_hi   = "#FFC98A"
+ramp = ["#05070A", "#0B1118", "#16202B", "#3A0B05", "#B32A0A", "#FF6A1F", "#FFC98A", "#FFF6E8"]
+
+[braci]
+background  = "#150C08"
+surface_dim = "#0F0705"
+accent      = "#FF7A2F"
+accent_dim  = "#C2571F"
+accent_hi   = "#FF5233"
+ramp = ["#0B0503", "#2A0704", "#7A1406", "#D93A0B", "#FF7A2F", "#FFC98A", "#FFF6E8"]
+
+[plasma]
+background  = "#0D0514"
+surface_dim = "#08030D"
+accent      = "#D14CFF"
+accent_dim  = "#8A2FBF"
+accent_hi   = "#FF3DA6"
+ramp = ["#08030D", "#1A0726", "#3D0B5C", "#8A2FBF", "#D14CFF", "#FF3DA6", "#FFD1F0"]
+
+[matrix]
+background  = "#030C06"
+surface_dim = "#020805"
+accent      = "#00FF66"
+accent_dim  = "#00A844"
+accent_hi   = "#B6FF00"
+ramp = ["#020805", "#04140A", "#00A844", "#00FF66", "#B6FF00", "#F0FFD9"]
+
+[neon]
+background  = "#04131A"
+surface_dim = "#030D11"
+accent      = "#00E5FF"
+accent_dim  = "#0099CC"
+accent_hi   = "#00FFB0"
+ramp = ["#030D11", "#04131A", "#0099CC", "#00E5FF", "#00FFB0", "#E6FFFA"]
+
+[synthwave]
+background  = "#12041F"
+surface_dim = "#0A0213"
+accent      = "#FF2E97"
+accent_dim  = "#C21B7A"
+accent_hi   = "#7B5CFF"
+ramp = ["#0A0213", "#12041F", "#5A1075", "#C21B7A", "#FF2E97", "#7B5CFF", "#E8D9FF"]
+
+[abyss]
+background  = "#04101F"
+surface_dim = "#020A14"
+accent      = "#1E90FF"
+accent_dim  = "#1260B0"
+accent_hi   = "#7FD4FF"
+ramp = ["#020A14", "#04101F", "#1260B0", "#1E90FF", "#7FD4FF", "#EAF7FF"]
+
+[blue]
+background  = "#030B1A"
+surface_dim = "#020610"
+accent      = "#2E7DFF"
+accent_dim  = "#1E4FB0"
+accent_hi   = "#7FB0FF"
+ramp = ["#020610", "#030B1A", "#1E4FB0", "#2E7DFF", "#7FB0FF", "#EAF3FF"]
+
+[lava]
+background  = "#140302"
+surface_dim = "#0C0201"
+accent      = "#FF3B1F"
+accent_dim  = "#C2260F"
+accent_hi   = "#FFB300"
+ramp = ["#0C0201", "#140302", "#7A1005", "#FF3B1F", "#FFB300", "#FFF3C4"]
+
+[aurora]
+background  = "#031410"
+surface_dim = "#020C09"
+accent      = "#00D4A0"
+accent_dim  = "#00907A"
+accent_hi   = "#8AFFC0"
+ramp = ["#020C09", "#031410", "#00907A", "#00D4A0", "#8AFFC0", "#F0FFF8"]
+
+[acid]
+background  = "#0A0F02"
+surface_dim = "#060A01"
+accent      = "#AFFF00"
+accent_dim  = "#6FAF00"
+accent_hi   = "#E6FF33"
+ramp = ["#060A01", "#0A0F02", "#4A7A00", "#AFFF00", "#E6FF33", "#FBFFE0"]
+
+[lime]
+background  = "#070D00"
+surface_dim = "#040800"
+accent      = "#8DFF00"
+accent_dim  = "#57A300"
+accent_hi   = "#C6FF4D"
+ramp = ["#040800", "#070D00", "#3E7A00", "#8DFF00", "#C6FF4D", "#F7FFE0"]
+
+[cobalt]
+background  = "#040A18"
+surface_dim = "#020610"
+accent      = "#3B6BFF"
+accent_dim  = "#2447B0"
+accent_hi   = "#9CC0FF"
+ramp = ["#020610", "#040A18", "#2447B0", "#3B6BFF", "#9CC0FF", "#F0F6FF"]
+
+[solar]
+background  = "#120D02"
+surface_dim = "#0B0701"
+accent      = "#FFB400"
+accent_dim  = "#C28500"
+accent_hi   = "#FFE066"
+ramp = ["#0B0701", "#120D02", "#8A5A00", "#FFB400", "#FFE066", "#FFFBE6"]
+
+[graphite]
+background  = "#0F0F12"
+surface_dim = "#08080A"
+accent      = "#D0D0D8"
+accent_dim  = "#8A8A94"
+accent_hi   = "#FFFFFF"
+ramp = ["#08080A", "#0F0F12", "#3A3A42", "#8A8A94", "#D0D0D8", "#FFFFFF"]
+
+[red]
+background  = "#0B0B10"
+surface_dim = "#07070C"
+accent      = "#FF3B5C"
+accent_dim  = "#B81E3E"
+accent_hi   = "#FF7A9C"
+ramp = ["#07070C", "#0B0B10", "#6A0F22", "#FF3B5C", "#FF7A9C", "#FFE8EE"]
+
+[cyan]
+background  = "#0B0B10"
+surface_dim = "#07070C"
+accent      = "#2DE1FF"
+accent_dim  = "#1596C0"
+accent_hi   = "#A8F0FF"
+ramp = ["#07070C", "#0B0B10", "#0B5A6E", "#2DE1FF", "#A8F0FF", "#F0FDFF"]
+
+[magenta]
+background  = "#0B0B10"
+surface_dim = "#07070C"
+accent      = "#FF2E97"
+accent_dim  = "#C21B7A"
+accent_hi   = "#FF7AC0"
+ramp = ["#07070C", "#0B0B10", "#6A0F4A", "#FF2E97", "#FF7AC0", "#FFE8F4"]

@@ -22,3 +22,10 @@ env/
 
 # Output (regenerated on demand)
 *.log
+
+# Local render sidecars in the docs gallery
+examples/*.json
+examples/index.jsonl
+
+# graphify working data
+graphify-out/
